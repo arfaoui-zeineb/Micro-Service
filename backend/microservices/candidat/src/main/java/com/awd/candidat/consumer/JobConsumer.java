@@ -5,7 +5,8 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
 /**
- * Atelier RabbitMQ : consomme les messages publies par Job MS dans jobQueue.
+ * Communication asynchrone (RabbitMQ) : consomme les messages publies par Job MS dans jobQueue.
+ * Tracabilite : voir README_PROSIT.md > « Communication asynchrone ».
  */
 @Service
 public class JobConsumer {

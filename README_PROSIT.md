@@ -104,3 +104,26 @@ codeSource_correctionProsit/
 ├── test-all.bat
 └── setup-database.bat
 ```
+
+## 🔄 Communication asynchrone (RabbitMQ) — traçabilité
+
+Un message texte est publié par **Job** et consommé par **Candidat**, sans appel REST direct entre les deux services :
+
+```
+POST /api/jobs (Job MS)
+  → JobService.create() sauvegarde en MySQL
+  → JobProducer.envoyerNotification("Nouvelle offre disponible : <nom>")
+  → RabbitMQ (queue durable « jobQueue », port 5672)
+  → JobConsumer.recevoirNotification() affiche la notification dans la console Candidat
+```
+
+Fichiers concernés :
+
+| Fichier | Rôle |
+|---|---|
+| `backend/microservices/job/.../producer/JobProducer.java` | `RabbitTemplate.convertAndSend("jobQueue", message)` |
+| `backend/microservices/job/.../service/JobService.java` | Publication après `jobRepository.save(job)` |
+| `backend/microservices/candidat/.../config/RabbitMQConfig.java` | Déclaration de la queue durable `jobQueue` |
+| `backend/microservices/candidat/.../consumer/JobConsumer.java` | `@RabbitListener` + affichage console |
+
+Prérequis : RabbitMQ démarré (`guest`/`guest`), interface d'administration sur http://localhost:15672. Ordre de lancement : RabbitMQ → Eureka → Candidat (déclare la file) → Job.

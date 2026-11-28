@@ -5,7 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Atelier RabbitMQ : declaration de la queue jobQueue (cote consumer).
+ * Communication asynchrone (RabbitMQ) : declaration de la queue jobQueue (cote consumer).
+ * Tracabilite : voir README_PROSIT.md > « Communication asynchrone ».
  */
 @Configuration
 public class RabbitMQConfig {

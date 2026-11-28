@@ -4,7 +4,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 /**
- * Atelier RabbitMQ : publie un message texte dans jobQueue.
+ * Communication asynchrone (RabbitMQ) : publie un message texte dans jobQueue.
+ * Tracabilite : voir README_PROSIT.md > « Communication asynchrone ».
  */
 @Service
 public class JobProducer {
