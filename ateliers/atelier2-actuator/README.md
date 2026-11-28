@@ -106,4 +106,4 @@ Appel de `/api/candidates` pour alimenter les métriques HTTP :
 
 ## Rapport
 
-`Rapport_Atelier2_Actuator` (Word / PDF exporté depuis le document Claude).
+`Rapport_Atelier2_Actuator` (Word / PDF).

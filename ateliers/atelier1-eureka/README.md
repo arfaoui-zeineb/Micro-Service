@@ -88,4 +88,4 @@ CANDIDAT `UP (2)` (8081 et 8091), JOB (8082), MEETING `UP (2)` (8083 et 8093), N
 
 ## Rapport
 
-`Rapport_Atelier1_Eureka` (Word / PDF exporté depuis le document Claude).
+`Rapport_Atelier1_Eureka` (Word / PDF).
