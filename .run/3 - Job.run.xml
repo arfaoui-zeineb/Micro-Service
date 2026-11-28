@@ -1,9 +1,0 @@
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="3 - Job" type="Application" factoryName="Application">
-    <option name="MAIN_CLASS_NAME" value="com.awd.job.JobApplication" />
-    <module name="job" />
-    <method v="2">
-      <option name="Make" enabled="true" />
-    </method>
-  </configuration>
-</component>
