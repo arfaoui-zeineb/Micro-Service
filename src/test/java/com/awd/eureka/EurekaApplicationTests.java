@@ -1,13 +1,12 @@
-package com.civia.ateliereurekamain;
+package com.awd.eureka;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class AtelierEurekaMainApplicationTests {
+class EurekaApplicationTests {
 
     @Test
     void contextLoads() {
     }
-
 }
