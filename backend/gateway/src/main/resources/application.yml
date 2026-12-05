@@ -1,9 +1,15 @@
 server:
-  port: 8888
+  port: 8093
 
 spring:
   application:
     name: gateway
+  # Atelier Keycloak : validation des tokens JWT emis par le realm JobBoardKeycloack
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/JobBoardKeycloack
   cloud:
     gateway:
       server:
@@ -13,7 +19,7 @@ spring:
             - id: candidat
               uri: lb://candidat
               predicates:
-                - Path=/api/candidates/**,/api/addresses/**,/mic1/**
+                - Path=/api/candidates/**,/api/addresses/**,/mic1/**,/candidats/**
             # Job MS (Spring Boot + MySQL, port 8082)
             - id: job
               uri: lb://job
