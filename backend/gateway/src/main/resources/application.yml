@@ -9,7 +9,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/realms/JobBoardKeycloack
+          issuer-uri: http://localhost:8090/realms/JobBoardKeycloack
   cloud:
     gateway:
       server:
