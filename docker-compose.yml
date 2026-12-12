@@ -1,0 +1,158 @@
+version: '3.9'
+
+services:
+  eureka-server:
+    build: ./backend/eureka
+    image: civia/eureka:1.0
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx256m
+    networks:
+      - microservice-network
+
+  gateway:
+    build: ./backend/gateway
+    image: civia/gateway:1.0
+    container_name: gateway
+    ports:
+      - "8093:8093"
+    depends_on:
+      - eureka-server
+      - candidat
+      - job
+      - canditature
+      - meeting
+      - notification
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - JAVA_TOOL_OPTIONS=-Xmx256m
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8099/realms/Job_Board_Realm
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8099/realms/Job_Board_Realm/protocol/openid-connect/certs
+    networks:
+      - microservice-network
+
+  candidat:
+    build: ./backend/microservices/candidat
+    image: civia/candidat:1.0
+    container_name: candidat
+    ports:
+      - "8081:8081"
+    depends_on:
+      - eureka-server
+      - rabbitmq
+      - keycloak
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - JAVA_TOOL_OPTIONS=-Xmx256m
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8099/realms/Job_Board_Realm
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8099/realms/Job_Board_Realm/protocol/openid-connect/certs
+    networks:
+      - microservice-network
+
+  job:
+    build: ./backend/microservices/job
+    image: civia/job:1.0
+    container_name: job
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysqldb
+      - eureka-server
+      - rabbitmq
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/job_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - JAVA_TOOL_OPTIONS=-Xmx256m
+    networks:
+      - microservice-network
+
+  canditature:
+    build: ./backend/microservices/canditature
+    image: civia/canditature:1.0
+    container_name: canditature
+    ports:
+      - "8085:8085"
+    depends_on:
+      - eureka-server
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - JAVA_TOOL_OPTIONS=-Xmx256m
+    networks:
+      - microservice-network
+
+  meeting:
+    build: ./backend/microservices/meeting
+    image: civia/meeting:1.0
+    container_name: meeting
+    ports:
+      - "8083:8083"
+    depends_on:
+      - eureka-server
+    environment:
+      - EUREKA_HOST=eureka-server
+      - EUREKA_PORT=8761
+    networks:
+      - microservice-network
+
+  notification:
+    build: ./backend/microservices/notification
+    image: civia/notification:1.0
+    container_name: notification
+    ports:
+      - "8084:8084"
+    depends_on:
+      - eureka-server
+    environment:
+      - EUREKA_SERVER=http://eureka-server:8761/eureka
+      - PORT=8084
+    networks:
+      - microservice-network
+
+  mysqldb:
+    image: mysql:8.0
+    container_name: mysqldb
+    ports:
+      - "3307:3306"
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=job_db
+    networks:
+      - microservice-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    container_name: keycloak
+    restart: always
+    command: start-dev --http-port=8099
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      - KC_HOSTNAME_STRICT=false
+      - KC_JAVA_OPTS=-Xmx256m
+    ports:
+      - "8099:8099"
+    volumes:
+      - ./data/keycloak:/opt/keycloak/data
+    networks:
+      - microservice-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    networks:
+      - microservice-network
+
+networks:
+  microservice-network:
+    driver: bridge
